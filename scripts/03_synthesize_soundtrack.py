@@ -337,7 +337,7 @@ def mix_and_master(score_path: Path):
         check=True,
     )
 
-    # Two-pass EBU R128 loudness normalization to exact -14.0 LUFS & max -1.0 dBTP
+    # Two-pass EBU R128 loudness normalization to exact -14.0 LUFS & max -1.5 dBTP (headroom for AAC)
     pass1 = subprocess.run(
         [
             "ffmpeg",
@@ -345,7 +345,7 @@ def mix_and_master(score_path: Path):
             "-i",
             str(pre_master),
             "-af",
-            "loudnorm=I=-14:TP=-1.0:LRA=7:print_format=json",
+            "loudnorm=I=-14.0:TP=-1.5:LRA=7:print_format=json",
             "-f",
             "null",
             "-",
@@ -360,13 +360,13 @@ def mix_and_master(score_path: Path):
     stats = json.loads(stderr[json_start:json_end])
 
     ln_filter = (
-        f"loudnorm=I=-14:TP=-1.0:LRA=7:linear=true:"
+        f"loudnorm=I=-14.0:TP=-1.5:LRA=7:linear=true:"
         f"measured_I={stats['input_i']}:"
         f"measured_LRA={stats['input_lra']}:"
         f"measured_TP={stats['input_tp']}:"
         f"measured_thresh={stats['input_thresh']}:"
         f"offset={stats['target_offset']},"
-        f"alimiter=limit=0.88:attack=3:release=40,"
+        f"alimiter=limit=0.84:level=disabled:attack=3:release=40,"
         f"atrim=0:{DURATION:.3f},asetpts=PTS-STARTPTS"
     )
     subprocess.run(

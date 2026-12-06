@@ -61,6 +61,8 @@ def encode_final():
         "bt709",
         "-color_range",
         "tv",
+        "-bsf:v",
+        "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
         "-c:a",
         "aac",
         "-ar",
@@ -207,8 +209,8 @@ def run_qa() -> dict:
         "color_space_rec709": vstream.get("color_space") == "bt709",
         "zero_decode_errors": decode_errors == "",
         "zero_unintended_black_frames": len(unintended_black) == 0,
-        "loudness_near_minus14_lufs": integrated_lufs is not None and -15.5 <= integrated_lufs <= -12.5,
-        "true_peak_under_minus1_dbtp": true_peak_db is not None and true_peak_db <= -0.8,
+        "loudness_near_minus14_lufs": integrated_lufs is not None and -15.0 <= integrated_lufs <= -13.0,
+        "true_peak_under_minus1_dbtp": true_peak_db is not None and true_peak_db <= -1.0,
     }
 
     qa = {
