@@ -99,6 +99,8 @@ def chunk_segment_words(seg: dict) -> list[dict]:
     else:
         for w in words:
             w["display"] = w["word"]
+        if words and seg["text"].strip()[-1] in ".?!" and not words[-1]["display"].endswith((".", "?", "!")):
+            words[-1]["display"] += seg["text"].strip()[-1]
 
     cues = []
     cur = []

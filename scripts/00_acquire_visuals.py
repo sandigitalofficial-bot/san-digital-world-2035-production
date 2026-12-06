@@ -336,10 +336,7 @@ def main():
             print(f"[OK] Existing valid plate: {existing.name}")
         else:
             print(f"[ACQUIRE] {shot['id']} — {shot['title']}")
-            if try_pollinations(shot, out_path):
-                source = "Pollinations.ai Flux (free remote inference)"
-                license_info = "Original AI-generated visual (CC0 / royalty-free commercial use, PKR 0)"
-            elif shot["id"] == "scene7_shot1" and try_nasa_earth(out_path):
+            if shot["id"] == "scene7_shot1" and try_nasa_earth(out_path):
                 source = "NASA Image & Video Library"
                 license_info = "Public Domain (NASA Media Usage Guidelines, PKR 0)"
             elif render_blender_fallback(shot, out_path):

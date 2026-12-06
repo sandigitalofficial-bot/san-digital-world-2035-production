@@ -48,8 +48,8 @@ TOTAL_FRAMES = int(TOTAL_DURATION * FPS)  # 1800 frames
 # Each shot has an exact timeline window [t0, t1] and bespoke camera choreography.
 TIMELINE = [
     # Scene 1: The Hook (00:00 - 00:07)
-    {"id": "scene1_shot1", "scene": 1, "t0": 0.0, "t1": 3.8, "motion": "aerial_push", "warmth": -0.05, "particles": "cyan", "chapter": None},
-    {"id": "scene1_shot2", "scene": 1, "t0": 3.8, "t1": 7.0, "motion": "crane_up", "warmth": 0.00, "particles": "gold", "chapter": None},
+    {"id": "scene1_shot2", "scene": 1, "t0": 0.0, "t1": 3.8, "motion": "crane_up", "warmth": 0.02, "particles": "gold", "chapter": None},
+    {"id": "scene1_shot1", "scene": 1, "t0": 3.8, "t1": 7.0, "motion": "aerial_push", "warmth": -0.04, "particles": "cyan", "chapter": None},
     # Scene 2: Healthcare (00:07 - 00:16)
     {"id": "scene2_shot1", "scene": 2, "t0": 7.0, "t1": 11.8, "motion": "dolly_right", "warmth": -0.08, "particles": "cyan", "chapter": "01  //  HEALTHCARE"},
     {"id": "scene2_shot2", "scene": 2, "t0": 11.8, "t1": 16.0, "motion": "slow_push", "warmth": -0.06, "particles": "cyan", "chapter": "01  //  HEALTHCARE"},
@@ -477,7 +477,7 @@ def render_single_shot(args: tuple) -> str:
 
 def build_thumbnail():
     """Generate high-quality 1080x1920 vertical thumbnail from hero Scene 1 plate."""
-    hero = prep_plate(resolve_plate_path("scene1_shot1"))
+    hero = prep_plate(resolve_plate_path("scene1_shot2"))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     vx = (xx - W * 0.5) / (W * 0.55)
     vy = (yy - H * 0.5) / (H * 0.55)
