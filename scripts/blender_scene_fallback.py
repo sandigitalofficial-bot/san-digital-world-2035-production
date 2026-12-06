@@ -17,14 +17,18 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def setup_render(out_path: str, samples: int = 48):
+def setup_render(out_path: str, samples: int = 24):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
-    scene.render.resolution_x = 1080
-    scene.render.resolution_y = 1920
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
+    scene.cycles.transmission_bounces = 2
+    scene.render.resolution_x = 720
+    scene.render.resolution_y = 1280
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.filepath = out_path
@@ -228,7 +232,7 @@ def main():
     shot_id, out_path = args[0], args[1]
 
     clear_scene()
-    setup_render(out_path, samples=48)
+    setup_render(out_path, samples=24)
 
     if shot_id == "scene1_shot1":
         build_futuristic_city(low_angle=False)

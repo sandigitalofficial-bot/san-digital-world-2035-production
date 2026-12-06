@@ -306,7 +306,7 @@ def render_blender_fallback(shot: dict, out_path: Path) -> bool:
                 str(out_path),
             ],
             check=True,
-            timeout=180,
+            timeout=420,
         )
         return is_valid_image(out_path)
     except Exception as exc:
