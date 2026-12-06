@@ -1,0 +1,89 @@
+name: Render SAN Digital — The World in 2035
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  produce-documentary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout isolated production repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system tools (FFmpeg, Blender, Fonts)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg blender fonts-dejavu-core fonts-liberation fontconfig curl
+          sudo mkdir -p /usr/local/share/fonts
+          sudo curl -fsSL -o /usr/local/share/fonts/Montserrat-Bold.ttf "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Bold.ttf" || true
+          sudo curl -fsSL -o /usr/local/share/fonts/Montserrat-Medium.ttf "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Medium.ttf" || true
+          sudo fc-cache -fv
+
+      - name: Install Python production dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir \
+            edge-tts \
+            numpy \
+            scipy \
+            opencv-python-headless \
+            pillow \
+            faster-whisper
+
+      - name: Step 0 — Acquire / Render missing visual plates remotely
+        run: python scripts/00_acquire_visuals.py
+
+      - name: Step 1 — Generate & master cinematic narration (Edge Neural TTS + Whisper check)
+        run: python scripts/01_generate_narration.py
+
+      - name: Step 2 — Generate synchronized SRT & styled ASS subtitles
+        run: python scripts/02_generate_subtitles.py
+
+      - name: Step 3 — Synthesize original 60s soundtrack & master audio (-14 LUFS)
+        run: python scripts/03_synthesize_soundtrack.py
+
+      - name: Step 4 — Render 60s 1080x1920 30fps cinematic video & thumbnail
+        run: python scripts/04_render_video.py
+
+      - name: Step 5 — Final H.264/AAC Rec.709 encode & automated QA verification
+        run: python scripts/05_assemble_and_qa.py
+
+      - name: Upload deliverables as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: san-digital-the-world-2035-deliverables
+          path: |
+            deliverables/SAN_Digital_The_World_2035_Final.mp4
+            deliverables/SAN_Digital_The_World_2035_Subtitles.srt
+            deliverables/SAN_Digital_The_World_2035_Thumbnail.jpg
+            deliverables/Asset_Licensing_Manifest.md
+            deliverables/Production_and_QA_Report.md
+            deliverables/qa_contact_sheet.jpg
+            build/qa_results.json
+
+      - name: Publish GitHub Release with direct accessible download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" \
+            deliverables/SAN_Digital_The_World_2035_Final.mp4 \
+            deliverables/SAN_Digital_The_World_2035_Subtitles.srt \
+            deliverables/SAN_Digital_The_World_2035_Thumbnail.jpg \
+            deliverables/Asset_Licensing_Manifest.md \
+            deliverables/Production_and_QA_Report.md \
+            deliverables/qa_contact_sheet.jpg \
+            --title "THE WORLD IN 2035 — Final Master ($TAG)" \
+            --notes-file deliverables/Production_and_QA_Report.md
